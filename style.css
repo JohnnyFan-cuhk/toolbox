@@ -1,0 +1,27 @@
+:root { --p: #1B2A4A; --p-light: #D6E4F0; --txt: #37352F; --muted: #8C8A84; --bg: #FAFAF9; --card: #FFFFFF; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; color: var(--txt); background: var(--bg); line-height: 1.7; }
+header.site { background: var(--p); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 16px; }
+header.site a { color: #fff; text-decoration: none; font-weight: 600; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
+h1 { font-size: 1.6rem; margin: 8px 0 16px; color: var(--p); }
+h2 { font-size: 1.15rem; color: var(--p); margin-top: 32px; }
+.card { background: var(--card); border: 1px solid #E9E9E8; border-radius: 12px; padding: 20px; margin: 16px 0; }
+input[type=file] { margin: 8px 0; }
+button.btn { background: var(--p); color: #fff; border: none; border-radius: 8px; padding: 10px 22px; font-size: 1rem; cursor: pointer; }
+button.btn:disabled { opacity: .5; cursor: default; }
+.filelist { list-style: none; padding: 0; margin: 8px 0; }
+.filelist li { padding: 6px 10px; background: var(--bg); border-radius: 6px; margin: 4px 0; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; }
+.filelist button { border: none; background: none; color: #C0392B; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #E9E9E8; text-align: left; }
+th { background: var(--p-light); color: var(--p); }
+input.num { width: 110px; padding: 6px; border: 1px solid #ccc; border-radius: 6px; }
+.result { font-size: 1.5rem; color: var(--p); font-weight: 700; margin: 12px 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.grid a.card { display: block; text-decoration: none; color: inherit; }
+.grid a.card:hover { border-color: var(--p); }
+.grid .t { font-weight: 600; color: var(--p); }
+footer.site { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px; }
+label { display: block; margin: 10px 0 4px; }

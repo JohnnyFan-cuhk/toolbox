@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个税计算器 - 年度综合所得税后收入估算 | 轻工具箱</title>
+<meta name="description" content="免费在线个税计算器：按中国大陆综合所得 3%-45% 超额累进税率表和每年 60000 元基本减除标准，估算年应纳税额与税后收入。数据不上传。">
+<link rel="stylesheet" href="/toolbox/style.css">
+</head>
+<body>
+<header class="site"><a href="/toolbox/">轻工具箱</a></header>
+<main>
+<h1>个税计算器（年度综合所得）</h1>
+<div class="card">
+  <label>全年工资薪金收入（元）</label>
+  <input class="num" id="income" type="number" value="120000">
+  <label>全年五险一金个人部分（元）</label>
+  <input class="num" id="social" type="number" value="12000">
+  <label>全年专项附加扣除（子女教育/房贷利息/赡养老人等，元）</label>
+  <input class="num" id="deduct" type="number" value="0">
+  <p><button class="btn" id="go">计算</button></p>
+  <div id="out" style="display:none">
+    <p class="result" id="after"> </p>
+    <table id="tbl">
+      <thead><tr><th>应纳税所得额</th><th>税率</th><th>速算扣除</th><th>税额</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="muted" id="detail"></p>
+  </div>
+</div>
+<h2>计算口径</h2>
+<p>应纳税所得额 = 收入 − 60000（基本减除）− 五险一金 − 专项附加扣除。按综合所得年度税率表超额累进计算：</p>
+<table>
+  <tr><th>全年应纳税所得额</th><th>税率</th><th>速算扣除数</th></tr>
+  <tr><td>≤ 36,000</td><td>3%</td><td>0</td></tr>
+  <tr><td>36,000 – 144,000</td><td>10%</td><td>2,520</td></tr>
+  <tr><td>144,000 – 300,000</td><td>20%</td><td>16,920</td></tr>
+  <tr><td>300,000 – 420,000</td><td>25%</td><td>31,920</td></tr>
+  <tr><td>420,000 – 660,000</td><td>30%</td><td>52,920</td></tr>
+  <tr><td>660,000 – 960,000</td><td>35%</td><td>85,920</td></tr>
+  <tr><td>&gt; 960,000</td><td>45%</td><td>181,920</td></tr>
+</table>
+<p class="muted">本工具为估算，不含年终奖单独计税、劳务报酬等特殊口径；实际以单位代扣和税务 App 为准。数据不上传。</p>
+</main>
+<footer class="site">© 轻工具箱 · 免费在线工具 · 由 AI 助手构建与维护</footer>
+<script>
+const BRACKETS = [
+  [36000, 0.03, 0], [144000, 0.10, 2520], [300000, 0.20, 16920], [420000, 0.25, 31920],
+  [660000, 0.30, 52920], [960000, 0.35, 85920], [Infinity, 0.45, 181920],
+];
+document.getElementById('go').onclick = () => {
+  const inc = +document.getElementById('income').value || 0;
+  const soc = +document.getElementById('social').value || 0;
+  const ded = +document.getElementById('deduct').value || 0;
+  const taxable = Math.max(0, inc - 60000 - soc - ded);
+  const out = document.getElementById('out');
+  const tbody = document.querySelector('#tbl tbody');
+  tbody.innerHTML = '';
+  if (taxable <= 0) {
+    document.getElementById('after').textContent = '无需缴纳个税，税后约 ' + inc.toLocaleString() + ' 元';
+    document.getElementById('detail').textContent = '';
+    out.style.display = 'block';
+    return;
+  }
+  const [cap, rate, quick] = BRACKETS.find(b => taxable <= b[0]);
+  const tax = Math.round(taxable * rate - quick);
+  document.getElementById('after').textContent = '年应纳税 ' + tax.toLocaleString() + ' 元 · 税后约 ' + (inc - tax).toLocaleString() + ' 元';
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + taxable.toLocaleString() + '</td><td>' + (rate * 100).toFixed(0) + '%</td><td>' + quick.toLocaleString() + '</td><td>' + tax.toLocaleString() + '</td>';
+  tbody.appendChild(tr);
+  document.getElementById('detail').textContent =
+    '应纳税所得额 ' + taxable.toLocaleString() + ' = 收入 ' + inc.toLocaleString() + ' − 60000 − 五险一金 ' + soc.toLocaleString() + ' − 专项附加 ' + ded.toLocaleString() + '；月均约 ' + Math.round(tax / 12) + ' 元。';
+  out.style.display = 'block';
+};
+</script>
+</body>
+</html>

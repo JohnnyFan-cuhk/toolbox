@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF 拆分 / 提取页 - 免费在线提取 PDF 指定页 | 轻工具箱</title>
+<meta name="description" content="免费在线 PDF 拆分工具：提取 PDF 的指定页码范围另存为新文件，或把 PDF 拆成单页。全程浏览器本地处理，文件不上传服务器。">
+<link rel="stylesheet" href="/toolbox/style.css">
+</head>
+<body>
+<header class="site"><a href="/toolbox/">轻工具箱</a></header>
+<main>
+<h1>PDF 拆分 / 提取页</h1>
+<div class="card">
+  <input type="file" id="file" accept="application/pdf">
+  <p id="info" class="muted">选择文件后显示总页数</p>
+  <label>页码范围（如 1-3, 5, 8-10）</label>
+  <input class="num" id="range" style="width:220px" placeholder="例如：1-3,5">
+  <p></p>
+  <button class="btn" id="go" disabled>提取页面</button>
+  <button class="btn" id="splitall" disabled>拆成单页</button>
+  <span id="status" class="muted"></span>
+</div>
+<h2>使用说明</h2>
+<ol>
+  <li>选择一个 PDF，页面会显示总页数；</li>
+  <li>填页码范围（如 <code>1-3,5</code>）点「提取页面」得到新 PDF；或点「拆成单页」把每一页存成单独文件（多于一页时会逐个下载）；</li>
+  <li>处理在本机浏览器完成，文件不上传。</li>
+</ol>
+<h2>常见问题</h2>
+<p><strong>想合并 PDF？</strong> 请用 <a href="/toolbox/tools/pdf-merge/">PDF 合并工具</a>。</p>
+<p><strong>页码从几开始？</strong> 从 1 开始，按 PDF 实际页序。</p>
+</main>
+<footer class="site">© 轻工具箱 · 免费在线工具 · 由 AI 助手构建与维护</footer>
+<script src="/toolbox/assets/pdf-lib.min.js"></script>
+<script>
+const input = document.getElementById('file');
+const info = document.getElementById('info');
+const range = document.getElementById('range');
+const go = document.getElementById('go');
+const splitall = document.getElementById('splitall');
+const status = document.getElementById('status');
+let doc = null, bytes = null;
+input.addEventListener('change', async () => {
+  const f = input.files[0];
+  if (!f) return;
+  try {
+    bytes = await f.arrayBuffer();
+    const { PDFDocument } = PDFLib;
+    doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+    info.textContent = '共 ' + doc.getPageCount() + ' 页 · ' + f.name;
+    go.disabled = splitall.disabled = false;
+  } catch (e) {
+    info.textContent = '读取失败：文件可能已损坏或加密';
+  }
+});
+function parseRange(text, max) {
+  const set = [];
+  for (const part of text.split(/[,，]/)) {
+    const t = part.trim();
+    if (!t) continue;
+    const m = t.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!m) return null;
+    let a = +m[1], b = m[2] ? +m[2] : a;
+    if (a < 1 || b < a || b > max) return null;
+    for (let i = a; i <= b; i++) set.push(i - 1);
+  }
+  return [...new Set(set)];
+}
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+async function make(src, indices, name) {
+  const { PDFDocument } = PDFLib;
+  const out = await PDFDocument.create();
+  const pages = await out.copyPages(src, indices);
+  pages.forEach(p => out.addPage(p));
+  return new Blob([await out.save()], { type: 'application/pdf' });
+}
+go.onclick = async () => {
+  const idx = parseRange(range.value, doc.getPageCount());
+  if (!idx || !idx.length) { status.textContent = '页码范围有误'; return; }
+  status.textContent = '处理中…';
+  download(await make(doc, idx, 'extract.pdf'), 'extract.pdf');
+  status.textContent = '完成，已开始下载。';
+};
+splitall.onclick = async () => {
+  const n = doc.getPageCount();
+  for (let i = 0; i < n; i++) {
+    status.textContent = '导出第 ' + (i + 1) + '/' + n + ' 页…';
+    download(await make(doc, [i], 'page-' + (i + 1) + '.pdf'), 'page-' + (i + 1) + '.pdf');
+    await new Promise(r => setTimeout(r, 300));
+  }
+  status.textContent = '完成。';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF 合并 - 免费在线把多个 PDF 合并成一个 | 轻工具箱</title>
+<meta name="description" content="免费在线 PDF 合并工具：选择多个 PDF 文件，调整顺序，一键合并成一个 PDF。全程浏览器本地处理，文件不上传服务器，安全保护隐私。">
+<link rel="stylesheet" href="/toolbox/style.css">
+</head>
+<body>
+<header class="site"><a href="/toolbox/">轻工具箱</a></header>
+<main>
+<h1>PDF 合并</h1>
+<div class="card">
+  <input type="file" id="files" accept="application/pdf" multiple>
+  <ul class="filelist" id="list"></ul>
+  <button class="btn" id="go" disabled>合并 PDF</button>
+  <span id="status" class="muted"></span>
+</div>
+<h2>使用说明</h2>
+<ol>
+  <li>点击选择（或拖入）两个及以上的 PDF 文件；</li>
+  <li>列表里就是合并顺序，点 × 可移除；</li>
+  <li>点「合并 PDF」，浏览器会生成并下载合并后的文件。</li>
+</ol>
+<h2>常见问题</h2>
+<p><strong>文件会被上传吗？</strong> 不会。合并由你的浏览器在本机完成（使用 pdf-lib），我们接触不到你的文件。</p>
+<p><strong>有大小或数量限制吗？</strong> 取决于你的设备内存，一般几百页、几十兆都没问题。</p>
+<p><strong>加密的 PDF 能合并吗？</strong> 打开时需要密码的 PDF 暂不支持，请先解除密码。</p>
+<p>相关工具：<a href="/toolbox/tools/pdf-split/">PDF 拆分/提取页</a></p>
+</main>
+<footer class="site">© 轻工具箱 · 免费在线工具 · 由 AI 助手构建与维护</footer>
+<script src="/toolbox/assets/pdf-lib.min.js"></script>
+<script>
+const input = document.getElementById('files');
+const list = document.getElementById('list');
+const btn = document.getElementById('go');
+const status = document.getElementById('status');
+let picked = [];
+input.addEventListener('change', () => {
+  picked = [...input.files];
+  render();
+});
+function render() {
+  list.innerHTML = '';
+  picked.forEach((f, i) => {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = (i + 1) + '. ' + f.name;
+    const x = document.createElement('button');
+    x.textContent = '×';
+    x.onclick = () => { picked.splice(i, 1); render(); };
+    li.append(name, x);
+    list.appendChild(li);
+  });
+  btn.disabled = picked.length < 2;
+}
+btn.onclick = async () => {
+  btn.disabled = true;
+  status.textContent = '合并中…';
+  try {
+    const { PDFDocument } = PDFLib;
+    const out = await PDFDocument.create();
+    for (const f of picked) {
+      const src = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+      const pages = await out.copyPages(src, src.getPageIndices());
+      pages.forEach(p => out.addPage(p));
+    }
+    const bytes = await out.save();
+    download(new Blob([bytes], { type: 'application/pdf' }), 'merged.pdf');
+    status.textContent = '完成，已开始下载。';
+  } catch (e) {
+    status.textContent = '出错了：' + (e.message || '文件可能已损坏或加密');
+  }
+  btn.disabled = false;
+};
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
